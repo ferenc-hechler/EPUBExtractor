@@ -1,0 +1,7 @@
+LumenNote is a note-taking app focused on speed and privacy.
+
+Core features include instant search across all your notes, offline mode so your
+notes are always available without internet, and end-to-end encryption on synced notes.
+
+LumenNote supports markdown formatting, tags for organizing notes, and a daily journal
+mode. There is also a web clipper for saving articles directly into your notes.

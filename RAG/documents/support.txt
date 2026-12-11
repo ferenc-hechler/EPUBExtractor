@@ -1,0 +1,7 @@
+Customer support for LumenNote is available by email at help@lumennote.example.
+
+Support hours are Monday through Friday, 9am to 5pm Pacific time.
+
+If you forget your password, use the "reset password" link on the login screen; a reset
+email arrives within a few minutes. Because synced notes are encrypted, LumenNote staff
+cannot read your notes or recover them if you lose your encryption key.

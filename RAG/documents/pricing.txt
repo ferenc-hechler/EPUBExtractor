@@ -1,0 +1,8 @@
+LumenNote has three plans.
+
+The Free plan includes up to 100 notes and basic search, at no cost.
+
+The Pro plan is 8 dollars per month and includes unlimited notes, sync across devices,
+and the web clipper.
+
+The Team plan is 15 dollars per user per month and adds shared workspaces and admin controls.
