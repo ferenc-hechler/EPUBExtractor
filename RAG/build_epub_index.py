@@ -10,7 +10,7 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")  # faster than lo
 EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1024"))  # Default chunk size is 1024 characters
 
-INPUT_FOLDER = os.getenv("INPUT_FOLDER", "../output/EPUBs")
+INPUT_FOLDER = os.getenv("INPUT_FOLDER", "../output/EPUBs/EBOOKS/_AKTUELL/LLMs_EPUB")  # "../output/EPUBs"
 
 
 print(f"OLLAMA_URL: {OLLAMA_URL}")
@@ -55,7 +55,7 @@ def chunk_text(text, name):
         next_with_overlap = min(next_position + overlap, len(text))
         paragraph = text[current_position:next_with_overlap].strip()
         if paragraph:
-            chunks.append({"source": name, "startChar": current_position, "endChar": next_with_overlap, "text": paragraph})
+            chunks.append({"source": name, "startChar": current_position, "chunk_size": next_with_overlap - current_position, "text": paragraph})
         if next_with_overlap == len(text):
             next_position = next_with_overlap
         current_position = next_position
@@ -107,9 +107,13 @@ def create_chunk_indexes(folder):
             if cnt % 100 == 0:
                 print(f"Embedded {cnt} chunks...")
         print(f"Saving {index_path}...")
-        index = {"filesize": filesize, "last_modified": last_modified, "chunks": chunks}
         with open(index_path, "w", encoding="utf-8") as f:
-            f.write(json.dumps(index, indent=1))
+            f.write('{"source": %s, "filesize": %d, "last_modified": %r, "chunks": [\n' % (json.dumps(name), filesize, last_modified))
+            for i, chunk in enumerate(chunks):
+                chunk.pop("source")
+                f.write(json.dumps(chunk))
+                f.write(",\n" if i < len(chunks) - 1 else "\n")
+            f.write("]}\n")
         print(f"Done. Saved {index_path}.")
 
 def main():

@@ -61,14 +61,19 @@ public class EPUBExtractorMain {
 	}
 
 	private static void convertFile(Path epubPath, Path basePath, Path extractPath, boolean overwriteExisting) {
-		Path relativePath = basePath.relativize(epubPath);
-		Path targetPath = extractPath.resolve(relativePath);
 		try {
-			Files.createDirectories(targetPath.getParent());
-		} catch (IOException e) {
-			throw new RuntimeException(e);
+			Path relativePath = basePath.relativize(epubPath);
+			Path targetPath = extractPath.resolve(relativePath);
+			try {
+				Files.createDirectories(targetPath.getParent());
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+			convertFile(epubPath, targetPath, overwriteExisting);
+		} catch (RuntimeException e) {
+			e.printStackTrace();
 		}
-		convertFile(epubPath, targetPath, overwriteExisting);
+			
 	}
 
 	private static void convertFile(Path epubPath, Path extractPath, boolean overwriteExisting) {
