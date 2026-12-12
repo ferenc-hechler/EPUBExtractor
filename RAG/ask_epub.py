@@ -3,6 +3,7 @@ import sys
 import json
 import math
 import requests
+import numpy as np
 
 import dotenv
 dotenv.load_dotenv()
@@ -33,6 +34,10 @@ def embed(text):
         sys.exit(1)
 
 def similarity(a, b):
+    a, b = np.array(a), np.array(b)
+    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+def similarity_manual(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     size_a = math.sqrt(sum(x * x for x in a))
     size_b = math.sqrt(sum(y * y for y in b))
@@ -55,14 +60,35 @@ def load_rag_indices(folder):
     return index    
 
 def retrieve(question, indices, top_k=3):
-    question_embedding = embed(question)
-    scored = []
+    question_embedding = np.array(embed(question))
+
+    # Alle Chunk-Embeddings als Matrix: Form (n_chunks, dim)
+    all_embeddings = []
+    all_sources = []
+    all_chunks = []
     for index in indices:
         for chunk in index["chunks"]:
-            score = similarity(question_embedding, chunk["embedding"])
-            scored.append((score, index["source"], chunk))
-    scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [(score, source, chunk) for score, source, chunk in scored[:top_k]]
+            all_embeddings.append(chunk["embedding"])
+            all_sources.append(index["source"])
+            all_chunks.append(chunk)
+
+    if not all_embeddings:
+        return []
+
+    matrix = np.vstack(all_embeddings)          # (n_chunks, dim)
+
+    # Cosine similarity für alle Chunks auf einmal:
+    # Zeilennormen der Matrix vorberechnen
+    norms = np.linalg.norm(matrix, axis=1)     # (n_chunks,)
+    q_norm = np.linalg.norm(question_embedding)
+
+    # Matrix-Vektor-Multiplikation: (n_chunks, dim) @ (dim,) -> (n_chunks,)
+    scores = (matrix @ question_embedding) / (norms * q_norm)
+
+    # Top-k über argsort
+    top_idx = np.argsort(scores)[::-1][:top_k]
+
+    return [(float(scores[i]), all_sources[i], all_chunks[i]) for i in top_idx]
 
 def build_prompt(question, best_chunks):
     context = ""
