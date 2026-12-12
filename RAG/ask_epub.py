@@ -13,11 +13,13 @@ CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen3.6:latest")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1024"))  # Default chunk size is 1024 characters
 
 INPUT_FOLDER = os.getenv("INPUT_FOLDER", "../output/EPUBs")  # "../output/EPUBs/EBOOKS/_AKTUELL/LLMs_EPUB"
+DEFAULT_QUESTION = os.getenv("DEFAULT_QUESTION", "What is the name of the ship?")
 
 print(f"OLLAMA_URL: {OLLAMA_URL}")
 print(f"EMBED_MODEL: {EMBED_MODEL}")
 print(f"CHAT_MODEL: {CHAT_MODEL}")
 print(f"INPUT_FOLDER: {INPUT_FOLDER}")
+print(f"DEFAULT_QUESTION: {DEFAULT_QUESTION}")
 
 
 def embed(text):
@@ -109,9 +111,9 @@ def show_chunks(chunks):
 
 def main():
     if len(sys.argv) < 2:
-        print('Usage: python ask.py "<your question>"')
+        print('Usage: python ask_epub.py "<your question>"')
         # sys.exit(1)
-        sys.argv.append("What is the name of the ship?")
+        sys.argv.append(DEFAULT_QUESTION)
     question = sys.argv[1]
     index = load_rag_indices(INPUT_FOLDER)
     best_chunks = retrieve(question, index)
