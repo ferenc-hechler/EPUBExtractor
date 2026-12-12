@@ -32,4 +32,7 @@ replay_pid*
 # Geneated output
 /output/
 /bin/
+
+# python
+__pycache__/
 /.pydevproject
